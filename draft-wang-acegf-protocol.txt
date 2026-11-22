@@ -4,8 +4,8 @@
 
 Network Working Group                                         J. S. Wang
 Internet-Draft                                    Independent Researcher
-Intended status: Informational                          26 December 2025
-Expires: 29 June 2026
+Intended status: Informational                          22 November 2026
+Expires: 26 May 2027
 
 
     ACE-GF: A Generative Framework for Atomic Cryptographic Entities
@@ -54,11 +54,11 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 29 June 2026.
+   This Internet-Draft will expire on 26 May 2027.
 
 Copyright Notice
 
-   Copyright (c) 2025 IETF Trust and the persons identified as the
+   Copyright (c) 2026 IETF Trust and the persons identified as the
    document authors.  All rights reserved.
 
    This document is subject to BCP 78 and the IETF Trust's Legal
