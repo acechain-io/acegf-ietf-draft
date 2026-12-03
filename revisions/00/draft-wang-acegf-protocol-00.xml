@@ -13,9 +13,9 @@
     <title abbrev="ACE-GF">ACE-GF: A Generative Framework for Atomic Cryptographic Entities</title>
     <seriesInfo name="Internet-Draft" value="draft-wang-acegf-protocol-00"/>
     <author fullname="Jian Sheng Wang">
-      <organization>Independent Researcher</organization>
+      <organization>ACE Labs</organization>
       <address>
-        <email>jason@mscikdf.com</email>
+        <email>jason@acechain.io</email>
       </address>
     </author>
     <date year="2025" month="December" day="25"/>
