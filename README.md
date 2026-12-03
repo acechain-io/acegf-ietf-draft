@@ -4,16 +4,16 @@
 
 This is the working area for the individual Internet-Draft, "ACE-GF: A Generative Framework for Atomic Cryptographic Entities".
 
-* [Editor's Copy](https://hayekw.github.io/acegf-ietf-draft/#go.draft-wang-acegf-protocol.html)
+* [Editor's Copy](https://acechain-io.github.io/acegf-ietf-draft/#go.draft-wang-acegf-protocol.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-wang-acegf-protocol)
 * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-wang-acegf-protocol)
-* [Compare Editor's Copy to Individual Draft](https://hayekw.github.io/acegf-ietf-draft/#go.draft-wang-acegf-protocol.diff)
+* [Compare Editor's Copy to Individual Draft](https://acechain-io.github.io/acegf-ietf-draft/#go.draft-wang-acegf-protocol.diff)
 
 
 ## Contributing
 
 See the
-[guidelines for contributions](https://github.com/hayekw/acegf-ietf-draft/blob/main/CONTRIBUTING.md).
+[guidelines for contributions](https://github.com/acechain-io/acegf-ietf-draft/blob/main/CONTRIBUTING.md).
 
 The contributing file also has tips on how to make contributions, if you
 don't already know how to do that.
@@ -28,4 +28,3 @@ $ make
 
 Command line usage requires that you have the necessary software installed.  See
 [the instructions](https://github.com/martinthomson/i-d-template/blob/main/doc/SETUP.md).
-
