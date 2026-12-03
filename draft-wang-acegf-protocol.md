@@ -193,6 +193,10 @@ same.
 * **Context Isolation**: Keys for different algorithms and purposes
 (e.g., Ed25519, ML-DSA) are derived with explicit, fixed-length context
 encoding {{RFC5869}}.
+* **Cryptographic Agility**: The identity root is independent of any
+algorithm. Algorithms, including ones specified in the future, are
+added by registering an identifier, and existing identities derive keys
+for them without changing the root ({{agility}}).
 
 # Conventions and Terminology
 
@@ -739,6 +743,94 @@ The Label separates ACE-GF derivations from any other use of HKDF with
 the same input keying material. The Index MAY be incremented to derive
 multiple independent keys within the same algorithm and domain.
 
+# Cryptographic Agility {#agility}
+
+Cryptographic algorithms are retired over time, and post-quantum
+migration will not be the last such transition. In most systems a key
+is bound to one algorithm, so changing algorithms means creating a new
+key and a new identity, and every party that relies on the old identity
+has to follow the migration. ACE-GF separates the identity from the
+algorithms it uses, so that an identity can adopt new algorithms,
+including algorithms specified after the identity was created, without
+any change to its root.
+
+## Algorithm-Independent Identity Root
+
+The REV is a uniformly random 256-bit value. Nothing in its generation
+({{generate}}) or sealing ({{seal}}) depends on the algorithms for which
+keys are later derived. The algorithm enters only at derivation time,
+through the AlgID in the context string ({{ctx}}) and the output length
+and mapping that the AlgID fixes ({{algids}}).
+
+## Adding an Algorithm
+
+An algorithm is added by registering a new AlgID ({{iana-alg}}). The
+registration specifies:
+
+* exactly one algorithm and parameter set;
+* the HKDF output length L, at most 8160 bytes (the HKDF-SHA256 limit
+of 255 times the hash length {{RFC5869}});
+* the rule that maps the L output bytes to a private key; and
+* the Usage Domains permitted with it.
+
+An algorithm can be registered only if its key generation can be driven
+deterministically by the L output bytes, either because the algorithm
+defines key generation from a seed, as ML-DSA, ML-KEM, and SLH-DSA do,
+or because the mapping rule defines it, as {{algids}} does for the
+elliptic-curve algorithms. All key-generation randomness MUST come from
+those bytes.
+
+Stateful signature schemes, such as LMS and XMSS, MUST NOT be
+registered. Their security depends on never reusing a one-time key, which
+requires persistent state; an ACE-GF identity is reconstructed from an
+SA and keeps no state between reconstructions, so it cannot guarantee
+that a one-time key is used only once.
+
+Once an AlgID is registered, every existing identity can derive keys for
+it by running Derive ({{derive}}) with the new AlgID. The REV is not
+changed, no SA is re-sealed, and keys already derived for other AlgIDs
+are unaffected, because their contexts are different.
+
+## Retiring an Algorithm
+
+When an algorithm is found to be weak, applications stop deriving and
+accepting keys for its AlgID and move to another AlgID. No change to the
+identity root is needed. Keys for the retired AlgID remain derivable
+from the REV; retiring an AlgID does not revoke keys that were already
+published for it. If an attack on an algorithm also exposes its private
+keys, the REV stays protected, because HKDF does not allow the REV or
+keys of other AlgIDs to be recovered from a derived key
+({{cryptographic-isolation-of-derived-keys}}).
+
+Applications MAY register keys of more than one algorithm family for an
+identity in advance, for example an ML-DSA key and an SLH-DSA key, so
+that relying parties already know the replacement key if one family
+weakens.
+
+## Agility of the Sealing Layer
+
+The KDF and AEAD that protect the REV can also change. The SA carries a
+Version and a ProfileID ({{sa-format}}): new Argon2id cost parameters
+are registered as Sealing Profiles, and a different KDF or AEAD requires
+a new SA Version. An identity moves to new sealing parameters by
+rekeying ({{rotation}}): it is unsealed under the current format and
+re-sealed under the new one. The REV, and therefore every derived key,
+stays the same.
+
+## Limits
+
+* **Security ceiling.** Every derived key is at most as strong as the
+REV, about 256 bits against classical attacks and about 128 bits
+against generic quantum search ({{post-quantum-transition-and-hybrid-security}}).
+An algorithm with a higher security target gains nothing beyond that
+ceiling when its keys are derived through ACE-GF.
+* **Derivation function.** All AlgIDs share HKDF-SHA256. A weakness in
+HKDF or SHA-256 would affect every derived key and would require a new
+derivation label and protocol version, not a new AlgID.
+* **Root compromise.** Agility does not help if the REV itself is
+exposed; all keys for all AlgIDs, present and future, are then exposed.
+Recovery requires a new REV and therefore a new identity.
+
 # Operational Considerations and Identity Lifecycle
 
 This section describes operational aspects of deploying and managing
@@ -964,7 +1056,8 @@ protects a low-entropy credential against a determined attacker.
 
 1.  **Context-Isolated PQC**: The framework derives post-quantum keys
 (ML-DSA, ML-KEM, SLH-DSA) alongside classical keys from the same REV,
-with separate contexts ({{algids}}).
+with separate contexts ({{algids}}). Algorithms specified later can be
+added without changing the REV ({{agility}}).
 2.  **Hybrid Authorization**: During the transition period,
 applications MAY require both a classical signature and a post-quantum
 signature to authorize a single action.
@@ -1014,7 +1107,8 @@ This registry manages the 16-bit AlgID values used in the derivation
 context. Each entry contains the AlgID, the algorithm and parameter set,
 the HKDF output length, the mapping of the output to a private key, the
 Usage Domains permitted with it, and a reference. An entry MUST name
-exactly one algorithm and parameter set.
+exactly one algorithm and parameter set and MUST meet the requirements
+of {{agility}}.
 
 The initial contents are the entries of {{algids}} with reference RFC
 XXXX; 0x0000 is Reserved, and 0x000F-0xFFFF are Unassigned.
