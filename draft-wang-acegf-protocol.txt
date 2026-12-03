@@ -125,35 +125,41 @@ Table of Contents
        7.3.1.  Algorithm Identifiers (AlgID)
        7.3.2.  Usage Domains (Domain)
      7.4.  Context String Encoding
-   8.  Operational Considerations and Identity Lifecycle
-     8.1.  Sealed Artifact Persistence and Mobility
-     8.2.  Stateless Credential Rotation
-     8.3.  Authorization Epochs and Revocation
-       8.3.1.  Synchronization Across Devices
-     8.4.  Failure Modes and Recovery Considerations
-     8.5.  Storage and Ephemeral State Considerations
-     8.6.  Migration Considerations
-   9.  Security Considerations
-     9.1.  Entropy Requirements for Credentials
-     9.2.  Protection of Volatile Memory and Memory Management
-       9.2.1.  Isolated Execution Environments (IEE)
-       9.2.2.  Memory Hardening and Zeroization
-     9.3.  Resistance to Brute-Force Attacks
-     9.4.  Post-Quantum Transition and Hybrid Security
-     9.5.  Cryptographic Isolation of Derived Keys
-   10. IANA Considerations
-     10.1.  ACE-GF Sealing Profile Registry
-     10.2.  ACE-GF Algorithm Identifier Registry
-     10.3.  ACE-GF Usage Domain Registry
-   11. Test Vectors
-     11.1.  Sealing with the Standard Profile
-     11.2.  Sealing a Non-ASCII Credential with the Mobile Profile
-     11.3.  Credential Normalization
-     11.4.  Key Derivation from a Single REV
-     11.5.  Interoperability Verification Guidance
-   12. References
-     12.1.  Normative References
-     12.2.  Informative References
+   8.  Cryptographic Agility
+     8.1.  Algorithm-Independent Identity Root
+     8.2.  Adding an Algorithm
+     8.3.  Retiring an Algorithm
+     8.4.  Agility of the Sealing Layer
+     8.5.  Limits
+   9.  Operational Considerations and Identity Lifecycle
+     9.1.  Sealed Artifact Persistence and Mobility
+     9.2.  Stateless Credential Rotation
+     9.3.  Authorization Epochs and Revocation
+       9.3.1.  Synchronization Across Devices
+     9.4.  Failure Modes and Recovery Considerations
+     9.5.  Storage and Ephemeral State Considerations
+     9.6.  Migration Considerations
+   10. Security Considerations
+     10.1.  Entropy Requirements for Credentials
+     10.2.  Protection of Volatile Memory and Memory Management
+       10.2.1.  Isolated Execution Environments (IEE)
+       10.2.2.  Memory Hardening and Zeroization
+     10.3.  Resistance to Brute-Force Attacks
+     10.4.  Post-Quantum Transition and Hybrid Security
+     10.5.  Cryptographic Isolation of Derived Keys
+   11. IANA Considerations
+     11.1.  ACE-GF Sealing Profile Registry
+     11.2.  ACE-GF Algorithm Identifier Registry
+     11.3.  ACE-GF Usage Domain Registry
+   12. Test Vectors
+     12.1.  Sealing with the Standard Profile
+     12.2.  Sealing a Non-ASCII Credential with the Mobile Profile
+     12.3.  Credential Normalization
+     12.4.  Key Derivation from a Single REV
+     12.5.  Interoperability Verification Guidance
+   13. References
+     13.1.  Normative References
+     13.2.  Informative References
    Appendix A.  Implementation Considerations for Resource-Constrained
            Devices
    Appendix B.  Reference Program
@@ -215,6 +221,11 @@ Table of Contents
    *  *Context Isolation*: Keys for different algorithms and purposes
       (e.g., Ed25519, ML-DSA) are derived with explicit, fixed-length
       context encoding [RFC5869].
+
+   *  *Cryptographic Agility*: The identity root is independent of any
+      algorithm.  Algorithms, including ones specified in the future,
+      are added by registering an identifier, and existing identities
+      derive keys for them without changing the root (Section 8).
 
 2.  Conventions and Terminology
 
@@ -371,7 +382,7 @@ Table of Contents
       REV and re-seals it using a _new_ Credential and _new_ Salt.  The
       REV remains invariant; thus, all derived public keys remain
       stable.  Rekeying does not invalidate earlier SAs (see
-      Section 8.2).
+      Section 9.2).
 
    *  *Identity Unreachability*: An identity becomes unreachable when no
       SA copy can be opened any longer, because all copies are destroyed
@@ -527,7 +538,7 @@ Table of Contents
        form.  It MUST exist only in volatile memory during active use.
 
    Identities migrated from legacy secrets do not satisfy requirement 2;
-   see Section 8.6.
+   see Section 9.6.
 
 6.1.4.  Error Conditions
 
@@ -744,7 +755,7 @@ Table of Contents
    *  *auth_index*: A label for the authorization epoch of the SA.  It
       is bound into both K_seal and the AAD, so it cannot be changed
       without making the SA fail to open.  It does not by itself
-      invalidate SAs that carry an earlier value; see Section 8.3.
+      invalidate SAs that carry an earlier value; see Section 9.3.
 
 7.2.  Sealing Profiles
 
@@ -838,7 +849,7 @@ Table of Contents
    signature schemes.
 
    Other algorithms, such as other SLH-DSA parameter sets or sr25519,
-   are added through the registry (Section 10.2).
+   are added through the registry (Section 11.2).
 
 7.3.2.  Usage Domains (Domain)
 
@@ -884,7 +895,103 @@ Table of Contents
    derive multiple independent keys within the same algorithm and
    domain.
 
-8.  Operational Considerations and Identity Lifecycle
+8.  Cryptographic Agility
+
+   Cryptographic algorithms are retired over time, and post-quantum
+   migration will not be the last such transition.  In most systems a
+   key is bound to one algorithm, so changing algorithms means creating
+   a new key and a new identity, and every party that relies on the old
+   identity has to follow the migration.  ACE-GF separates the identity
+   from the algorithms it uses, so that an identity can adopt new
+   algorithms, including algorithms specified after the identity was
+   created, without any change to its root.
+
+8.1.  Algorithm-Independent Identity Root
+
+   The REV is a uniformly random 256-bit value.  Nothing in its
+   generation (Section 6.1) or sealing (Section 6.2) depends on the
+   algorithms for which keys are later derived.  The algorithm enters
+   only at derivation time, through the AlgID in the context string
+   (Section 7.4) and the output length and mapping that the AlgID fixes
+   (Section 7.3.1).
+
+8.2.  Adding an Algorithm
+
+   An algorithm is added by registering a new AlgID (Section 11.2).  The
+   registration specifies:
+
+   *  exactly one algorithm and parameter set;
+
+   *  the HKDF output length L, at most 8160 bytes (the HKDF-SHA256
+      limit of 255 times the hash length [RFC5869]);
+
+   *  the rule that maps the L output bytes to a private key; and
+
+   *  the Usage Domains permitted with it.
+
+   An algorithm can be registered only if its key generation can be
+   driven deterministically by the L output bytes, either because the
+   algorithm defines key generation from a seed, as ML-DSA, ML-KEM, and
+   SLH-DSA do, or because the mapping rule defines it, as Section 7.3.1
+   does for the elliptic-curve algorithms.  All key-generation
+   randomness MUST come from those bytes.
+
+   Stateful signature schemes, such as LMS and XMSS, MUST NOT be
+   registered.  Their security depends on never reusing a one-time key,
+   which requires persistent state; an ACE-GF identity is reconstructed
+   from an SA and keeps no state between reconstructions, so it cannot
+   guarantee that a one-time key is used only once.
+
+   Once an AlgID is registered, every existing identity can derive keys
+   for it by running Derive (Section 6.4) with the new AlgID.  The REV
+   is not changed, no SA is re-sealed, and keys already derived for
+   other AlgIDs are unaffected, because their contexts are different.
+
+8.3.  Retiring an Algorithm
+
+   When an algorithm is found to be weak, applications stop deriving and
+   accepting keys for its AlgID and move to another AlgID.  No change to
+   the identity root is needed.  Keys for the retired AlgID remain
+   derivable from the REV; retiring an AlgID does not revoke keys that
+   were already published for it.  If an attack on an algorithm also
+   exposes its private keys, the REV stays protected, because HKDF does
+   not allow the REV or keys of other AlgIDs to be recovered from a
+   derived key (Section 10.5).
+
+   Applications MAY register keys of more than one algorithm family for
+   an identity in advance, for example an ML-DSA key and an SLH-DSA key,
+   so that relying parties already know the replacement key if one
+   family weakens.
+
+8.4.  Agility of the Sealing Layer
+
+   The KDF and AEAD that protect the REV can also change.  The SA
+   carries a Version and a ProfileID (Section 7.1): new Argon2id cost
+   parameters are registered as Sealing Profiles, and a different KDF or
+   AEAD requires a new SA Version.  An identity moves to new sealing
+   parameters by rekeying (Section 9.2): it is unsealed under the
+   current format and re-sealed under the new one.  The REV, and
+   therefore every derived key, stays the same.
+
+8.5.  Limits
+
+   *  *Security ceiling.* Every derived key is at most as strong as the
+      REV, about 256 bits against classical attacks and about 128 bits
+      against generic quantum search (Section 10.4).  An algorithm with
+      a higher security target gains nothing beyond that ceiling when
+      its keys are derived through ACE-GF.
+
+   *  *Derivation function.* All AlgIDs share HKDF-SHA256.  A weakness
+      in HKDF or SHA-256 would affect every derived key and would
+      require a new derivation label and protocol version, not a new
+      AlgID.
+
+   *  *Root compromise.* Agility does not help if the REV itself is
+      exposed; all keys for all AlgIDs, present and future, are then
+      exposed.  Recovery requires a new REV and therefore a new
+      identity.
+
+9.  Operational Considerations and Identity Lifecycle
 
    This section describes operational aspects of deploying and managing
    Atomic Cryptographic Entities (ACEs).  It focuses on lifecycle
@@ -896,7 +1003,7 @@ Table of Contents
    independently, while derived identifiers remain stable as long as the
    REV remains reachable.
 
-8.1.  Sealed Artifact Persistence and Mobility
+9.1.  Sealed Artifact Persistence and Mobility
 
    The SA is a persistent, encrypted artifact.  Possession of an SA
    alone does not enable identity reconstruction without a Credential
@@ -908,7 +1015,7 @@ Table of Contents
    per guess.  An SA MAY therefore be stored on untrusted storage, such
    as public cloud storage or content-addressable systems, only when the
    credential has enough entropy to withstand offline guessing
-   (Section 9.1).  The fixed Magic Number makes SAs recognizable as
+   (Section 10.1).  The fixed Magic Number makes SAs recognizable as
    such.
 
    Loss of all copies of the SA renders the identity cryptographically
@@ -916,7 +1023,7 @@ Table of Contents
    authorization metadata and apply backup and redundancy strategies
    appropriate to their threat model.
 
-8.2.  Stateless Credential Rotation
+9.2.  Stateless Credential Rotation
 
    ACE-GF supports credential rotation: an entity can change its
    Credential (e.g., a password or authorization factor) without
@@ -941,7 +1048,7 @@ Table of Contents
    entity whose old credential or old SA may have been exposed must
    treat the REV itself as compromised.
 
-8.3.  Authorization Epochs and Revocation
+9.3.  Authorization Epochs and Revocation
 
    The auth_index labels successive authorization states of an identity.
    An implementation that re-seals a REV can increment it, so that
@@ -975,7 +1082,7 @@ Table of Contents
    recovery procedures, and governance models are application-specific
    and out of scope.
 
-8.3.1.  Synchronization Across Devices
+9.3.1.  Synchronization Across Devices
 
    In multi-device or multi-instance deployments, applications are
    responsible for distributing the most recent SA to all authorized
@@ -984,7 +1091,7 @@ Table of Contents
    and does not define mechanisms for resolving concurrent authorization
    updates.
 
-8.4.  Failure Modes and Recovery Considerations
+9.4.  Failure Modes and Recovery Considerations
 
    Failure to reconstruct the REV may occur due to incorrect
    credentials, corrupted SAs, or unsupported sealing profiles.
@@ -996,7 +1103,7 @@ Table of Contents
    Recovery is possible only if an SA and a credential that opens it
    remain available.
 
-8.5.  Storage and Ephemeral State Considerations
+9.5.  Storage and Ephemeral State Considerations
 
    The REV is intended to exist only in volatile memory during active
    operations and MUST NOT be persistently stored in plaintext.
@@ -1012,7 +1119,7 @@ Table of Contents
    such as Trusted Execution Environments (TEEs) are RECOMMENDED to
    reduce exposure risk during reconstruction and derivation operations.
 
-8.6.  Migration Considerations
+9.6.  Migration Considerations
 
    Existing identities MAY be migrated into ACE-GF by deriving a 32-byte
    REV from a legacy secret, such as a private key or a legacy mnemonic,
@@ -1026,13 +1133,13 @@ Table of Contents
    SHOULD distinguish natively generated identities from migrated ones
    where relevant.
 
-9.  Security Considerations
+10.  Security Considerations
 
    The security of ACE-GF depends on the strength of the underlying
    cryptographic primitives, the entropy of credentials, and the
    protection of the execution environment.
 
-9.1.  Entropy Requirements for Credentials
+10.1.  Entropy Requirements for Credentials
 
    Anyone holding an SA can mount an offline guessing attack on the
    credential.  The security of an SA is therefore bounded by the
@@ -1050,13 +1157,13 @@ Table of Contents
        but cannot compensate for weak secrets such as short or common
        passwords.
 
-9.2.  Protection of Volatile Memory and Memory Management
+10.2.  Protection of Volatile Memory and Memory Management
 
    Because the REV is the root of all derived keys, an attacker who can
    observe the memory of an active ACE-GF implementation can compromise
    the entire identity.
 
-9.2.1.  Isolated Execution Environments (IEE)
+10.2.1.  Isolated Execution Environments (IEE)
 
    Implementations SHOULD perform the Unsealing (Section 6.3) and
    Derivation (Section 6.4) operations within an Isolated Execution
@@ -1082,7 +1189,7 @@ Table of Contents
    *  *Virtualization-based Security*: AWS Nitro Enclaves, Azure
       Confidential Computing (SNP/TDX).
 
-9.2.2.  Memory Hardening and Zeroization
+10.2.2.  Memory Hardening and Zeroization
 
    When a hardware-isolated IEE is unavailable, or as an additional
    measure within an IEE, implementations MUST adhere to the following
@@ -1109,7 +1216,7 @@ Table of Contents
        dedicated process with minimal privileges to reduce the attack
        surface from other resident applications.
 
-9.3.  Resistance to Brute-Force Attacks
+10.3.  Resistance to Brute-Force Attacks
 
    Each credential guess against an SA costs one Argon2id evaluation
    with the parameters of the SA's profile.  Memory hardness limits how
@@ -1136,11 +1243,13 @@ Table of Contents
    profile protects a low-entropy credential against a determined
    attacker.
 
-9.4.  Post-Quantum Transition and Hybrid Security
+10.4.  Post-Quantum Transition and Hybrid Security
 
    1.  *Context-Isolated PQC*: The framework derives post-quantum keys
        (ML-DSA, ML-KEM, SLH-DSA) alongside classical keys from the same
-       REV, with separate contexts (Section 7.3.1).
+       REV, with separate contexts (Section 7.3.1).  Algorithms
+       specified later can be added without changing the REV
+       (Section 8).
 
    2.  *Hybrid Authorization*: During the transition period,
        applications MAY require both a classical signature and a post-
@@ -1155,7 +1264,7 @@ Table of Contents
        further; high-entropy credentials are therefore more important
        for SAs expected to be stored long-term.
 
-9.5.  Cryptographic Isolation of Derived Keys
+10.5.  Cryptographic Isolation of Derived Keys
 
    Derived keys are independent as long as HKDF-SHA256 behaves as a
    pseudorandom function.  Exposure of one derived private key does not
@@ -1163,7 +1272,7 @@ Table of Contents
    all derived keys; it is equivalent to exposure of a master seed in
    schemes such as [BIP32].
 
-10.  IANA Considerations
+11.  IANA Considerations
 
    This document requests IANA to create three registries under a new
    registry group "Atomic Cryptographic Entity Generative Framework
@@ -1173,7 +1282,7 @@ Table of Contents
    by the IESG [RFC8726].  Each registration MUST include a reference to
    a stable, publicly available specification of the requested entry.
 
-10.1.  ACE-GF Sealing Profile Registry
+11.1.  ACE-GF Sealing Profile Registry
 
    This registry manages the parameter sets for Argon2id.  Each entry
    contains a Profile ID (one byte), a label, the memory size in MiB,
@@ -1196,18 +1305,19 @@ Table of Contents
 
                                   Table 7
 
-10.2.  ACE-GF Algorithm Identifier Registry
+11.2.  ACE-GF Algorithm Identifier Registry
 
    This registry manages the 16-bit AlgID values used in the derivation
    context.  Each entry contains the AlgID, the algorithm and parameter
    set, the HKDF output length, the mapping of the output to a private
    key, the Usage Domains permitted with it, and a reference.  An entry
-   MUST name exactly one algorithm and parameter set.
+   MUST name exactly one algorithm and parameter set and MUST meet the
+   requirements of Section 8.
 
    The initial contents are the entries of Section 7.3.1 with reference
    RFC XXXX; 0x0000 is Reserved, and 0x000F-0xFFFF are Unassigned.
 
-10.3.  ACE-GF Usage Domain Registry
+11.3.  ACE-GF Usage Domain Registry
 
    This registry manages the 8-bit Domain field.
 
@@ -1231,7 +1341,7 @@ Table of Contents
 
    RFC Editor: please replace RFC XXXX with the number of this document.
 
-11.  Test Vectors
+12.  Test Vectors
 
    The following vectors are normative: every value, including K_seal,
    ciphertext, tag, and derived output, is fully determined by the
@@ -1239,7 +1349,7 @@ Table of Contents
    They were computed with the program in Appendix B.  Hexadecimal
    strings are split across lines for readability.
 
-11.1.  Sealing with the Standard Profile
+12.1.  Sealing with the Standard Profile
 
    Credential  "password123"
    ProfileID   0x02 (Standard: m = 262144 KiB, t = 4, p = 2)
@@ -1263,7 +1373,7 @@ Table of Contents
 
    Unsealing this SA with the same Credential MUST return the REV above.
 
-11.2.  Sealing a Non-ASCII Credential with the Mobile Profile
+12.2.  Sealing a Non-ASCII Credential with the Mobile Profile
 
    Credential  "密码123" (NFKC, UTF-8: e5af86e7a081313233)
    ProfileID   0x01 (Mobile: m = 65536 KiB, t = 3, p = 1)
@@ -1285,7 +1395,7 @@ Table of Contents
                  3bd73d1e06006d3d6d8a73683f3692eb
      Tag         0cc855fdc1a0645742caadc28bbeae30
 
-11.3.  Credential Normalization
+12.3.  Credential Normalization
 
    The credential "Café" entered in decomposed form (UTF-8 43616665cc81,
    "e" followed by U+0301) and in precomposed form (UTF-8 436166c3a9)
@@ -1297,7 +1407,7 @@ Table of Contents
    K_seal      7624b2f0ae76df42aacc1bd25a68088b
                119694acc3fc096e7b94b8d23f4dad55
 
-11.4.  Key Derivation from a Single REV
+12.4.  Key Derivation from a Single REV
 
    All cases use the same REV and Index 0 unless stated otherwise.  The
    context string begins with the 16-byte label 4143452d474620763120
@@ -1352,25 +1462,25 @@ Table of Contents
      d    568c84a80b832bd8b93b3033d8cd3fa9
           d552a96c10a8dc34bcd07deb2dea12d0
 
-11.5.  Interoperability Verification Guidance
+12.5.  Interoperability Verification Guidance
 
    An implementation claiming conformance to this specification SHOULD:
 
-   1.  Reproduce the SAs of Section 11.1 and Section 11.2 byte for byte,
+   1.  Reproduce the SAs of Section 12.1 and Section 12.2 byte for byte,
        and recover the REV by unsealing them.
 
-   2.  Reproduce the normalized credential and K_seal of Section 11.3
+   2.  Reproduce the normalized credential and K_seal of Section 12.3
        from both input forms.
 
-   3.  Reproduce the derived values of Section 11.4 for every AlgID it
+   3.  Reproduce the derived values of Section 12.4 for every AlgID it
        supports.
 
    Implementations of an application profile verify that profile against
    the vectors of the profile's own specification.
 
-12.  References
+13.  References
 
-12.1.  Normative References
+13.1.  Normative References
 
    [RFC3629]  Yergeau, F., "UTF-8, a transformation format of ISO
               10646", STD 63, RFC 3629, DOI 10.17487/RFC3629, November
@@ -1442,7 +1552,7 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/info/rfc8174>.
 
-12.2.  Informative References
+13.2.  Informative References
 
    [RFC8126]  Cotton, M., Leiba, B., and T. Narten, "Guidelines for
               Writing an IANA Considerations Section in RFCs", BCP 26,
@@ -1499,10 +1609,10 @@ Appendix A.  Implementation Considerations for Resource-Constrained
 Appendix B.  Reference Program
 
    The following Python program implements Seal, Unseal, and Derive as
-   specified in this document and computes the values of Section 11.  It
+   specified in this document and computes the values of Section 12.  It
    requires the Python cryptography package (version 44 or later, which
    provides Argon2id).  It omits memory zeroization and other
-   protections required by Section 9 and is not suitable for production
+   protections required by Section 10 and is not suitable for production
    use.
 
    import struct
@@ -1625,12 +1735,12 @@ C.3.  Blockchain and Cryptographic Wallet Identities
    Credential rotation changes the password protecting a wallet without
    changing its public addresses.  Destroying every copy of the SA makes
    the wallet's keys unrecoverable; it does not revoke a party that
-   already holds a copy of the SA and its credential (Section 8.3).
+   already holds a copy of the SA and its credential (Section 9.3).
 
 Appendix D.  Security Boundaries and Trust Assumptions (Informational)
 
    This appendix summarizes the security boundaries and trust
-   assumptions of ACE-GF.  It complements Section 9.
+   assumptions of ACE-GF.  It complements Section 10.
 
 D.1.  Trust Boundaries
 
