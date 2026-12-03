@@ -20,8 +20,8 @@ keyword:
 author:
  -
     fullname: Jian Sheng Wang
-    organization: Independent Researcher
-    email: jason@mscikdf.com
+    organization: ACE Labs
+    email: jason@acechain.io
 
 normative:
 
