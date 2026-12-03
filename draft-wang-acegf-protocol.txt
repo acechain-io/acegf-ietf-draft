@@ -38,7 +38,7 @@ Discussion Venues
    This note is to be removed before publishing as an RFC.
 
    Source for this draft and an issue tracker can be found at
-   https://github.com/hayekw/acegf-ietf-draft.
+   https://github.com/acechain-io/acegf-ietf-draft.
 
 Status of This Memo
 
