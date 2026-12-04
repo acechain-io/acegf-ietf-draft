@@ -89,6 +89,13 @@ normative:
 informative:
   RFC8126:
   RFC8726:
+  I-D.wang-acegf-trust-chain:
+    title: "ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE"
+    author:
+      - name: Jian Sheng Wang
+    date: 2026
+    seriesinfo:
+      Internet-Draft: draft-wang-acegf-trust-chain-latest
   BIP32:
     title: "Hierarchical Deterministic Wallets"
     author:
@@ -714,19 +721,35 @@ added through the registry ({{iana-alg}}).
 
 ### Usage Domains (Domain) {#domains}
 
-The 8-bit Domain field separates keys by their functional intent:
+The 8-bit Domain field separates keys by their functional intent. Each
+Domain also has a name, which implementations use where a Domain is
+written as text, for example in configuration or key URIs:
 
-* **0x01 (Signing)**: Primary identity signatures.
-* **0x02 (Encryption)**: Data at rest or in transit.
-* **0x03 (Authentication)**: Challenge-response protocols.
-* **0x04 (Key Wrapping)**: Protecting other keys.
+* **0x01 (Signing, "signing")**: Primary identity signatures.
+* **0x02 (Encryption, "encryption")**: Data at rest or in transit.
+* **0x03 (Authentication, "authentication")**: Challenge-response
+  protocols.
+* **0x04 (Key Wrapping, "key-wrapping")**: Protecting other keys.
+* **0x05 (TLS Server Authentication, "tls-server")**: Server keys of TLS
+  and DTLS, used in certificates and CertificateVerify.
+* **0x06 (TLS Client Authentication, "tls-client")**: Client keys of TLS
+  and DTLS, such as those of autonomous agents that call services.
+* **0x07 (Key Anchor Statements, "key-anchor")**: Keys that sign
+  statements about other keys of the same identity, such as the
+  revocations and hand-overs of a key commitment anchor
+  {{I-D.wang-acegf-trust-chain}}. The Index distinguishes anchors; an
+  anchor for the keys of Domain D uses Index D.
 
-Domains 0x01 and 0x03 are permitted only with signature algorithms
-(AlgIDs 0x0001, 0x0002, 0x0004, 0x0006, 0x0007, 0x000A, 0x000B,
-0x000C, 0x000E). Domains 0x02 and 0x04 are permitted only with key
-agreement and key encapsulation algorithms (AlgIDs 0x0003, 0x0005,
-0x0008, 0x0009, 0x000D). Derive fails with `InvalidContext` for any
-other combination.
+Separate application Domains keep a key that one protocol uses from
+ever being a key of another protocol, even when both use the same
+algorithm and Index.
+
+Domains 0x01, 0x03, 0x05, 0x06 and 0x07 are permitted only with
+signature algorithms (AlgIDs 0x0001, 0x0002, 0x0004, 0x0006, 0x0007,
+0x000A, 0x000B, 0x000C, 0x000E). Domains 0x02 and 0x04 are permitted
+only with key agreement and key encapsulation algorithms (AlgIDs 0x0003,
+0x0005, 0x0008, 0x0009, 0x000D). Derive fails with `InvalidContext` for
+any other combination.
 
 ## Context String Encoding {#ctx}
 
@@ -1115,16 +1138,22 @@ XXXX; 0x0000 is Reserved, and 0x000F-0xFFFF are Unassigned.
 
 ## ACE-GF Usage Domain Registry
 
-This registry manages the 8-bit Domain field.
+This registry manages the 8-bit Domain field. Each entry contains the
+Domain ID, a description, a name (lower-case letters, digits and "-",
+unique in the registry), the algorithms permitted with it (signature, or
+key agreement and key encapsulation), and a reference.
 
-| Domain ID | Description             | Reference |
-|-----------|-------------------------|-----------|
-| 0x00      | Reserved                | RFC XXXX  |
-| 0x01      | Signing                 | RFC XXXX  |
-| 0x02      | Encryption              | RFC XXXX  |
-| 0x03      | Authentication          | RFC XXXX  |
-| 0x04      | Key Wrapping            | RFC XXXX  |
-| 0x05-0xFF | Unassigned              |           |
+| Domain ID | Description                | Name           | Algorithms | Reference |
+|-----------|----------------------------|----------------|------------|-----------|
+| 0x00      | Reserved                   |                |            | RFC XXXX  |
+| 0x01      | Signing                    | signing        | signature  | RFC XXXX  |
+| 0x02      | Encryption                 | encryption     | KA/KEM     | RFC XXXX  |
+| 0x03      | Authentication             | authentication | signature  | RFC XXXX  |
+| 0x04      | Key Wrapping               | key-wrapping   | KA/KEM     | RFC XXXX  |
+| 0x05      | TLS Server Authentication  | tls-server     | signature  | RFC XXXX  |
+| 0x06      | TLS Client Authentication  | tls-client     | signature  | RFC XXXX  |
+| 0x07      | Key Anchor Statements      | key-anchor     | signature  | RFC XXXX  |
+| 0x08-0xFF | Unassigned                 |                |            |           |
 
 RFC Editor: please replace RFC XXXX with the number of this document.
 
@@ -1248,6 +1277,19 @@ secp256k1 Schnorr (BIP-340), Domain 0x01 (info tail 000a0100000000)
        c2b2ced6ca8c07abd55aaf01140c34ad
   d    cbfb8b79bab7bfef9f2d69ded3c61614
        e12ad7b0b1045cac74a9b822e5b0856e
+
+ML-DSA-65, Domain 0x05 (info tail 00060500000000)
+  xi   f91a1dcf4fb69aaffb2a77b0f8758a48
+       543797bfa568c3a9e5bb5f50840f8881
+
+ML-DSA-65, Domain 0x06 (info tail 00060600000000)
+  xi   c76631e5da378500c1a6882675709f02
+       b60b1b9ed35423142ac1fdf2d54bedf1
+
+SLH-DSA-SHA2-128s, Domain 0x07, Index 5 (info tail 000e0700000005)
+  OKM  5081c3386b562229443a5fb60f5002a3
+       ebaced49ea87a4cf6137d2aa40545228
+       152872bfbeca5cc50f5dc84ee2aab1db
 
 P-256 ECDSA, Domain 0x01 (info tail 000b0100000000)
   OKM  3e5d8802c909cb1ce796746f2417e47f
