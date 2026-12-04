@@ -4,10 +4,10 @@
 
 This is the working area for the individual Internet-Draft, "ACE-GF: A Generative Framework for Atomic Cryptographic Entities".
 
-* [Editor's Copy](https://acechain-io.github.io/acegf-ietf-draft/#go.draft-wang-acegf-protocol.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-wang-acegf-protocol)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-wang-acegf-protocol)
-* [Compare Editor's Copy to Individual Draft](https://acechain-io.github.io/acegf-ietf-draft/#go.draft-wang-acegf-protocol.diff)
+* [Editor's Copy](https://acechain-io.github.io/acegf-ietf-draft/#go.draft-acelabs-acegf-protocol.html)
+* [Datatracker Page](https://datatracker.ietf.org/doc/draft-acelabs-acegf-protocol)
+* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-acelabs-acegf-protocol)
+* [Compare Editor's Copy to Individual Draft](https://acechain-io.github.io/acegf-ietf-draft/#go.draft-acelabs-acegf-protocol.diff)
 
 
 ## Contributing
