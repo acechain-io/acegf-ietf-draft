@@ -4,7 +4,7 @@ abbrev: "ACE-GF"
 category: info
 
 ipr: trust200902
-docname: draft-wang-acegf-protocol-latest
+docname: draft-acelabs-acegf-protocol-latest
 submissiontype: independent
 number:
 date:
@@ -19,9 +19,8 @@ keyword:
 
 author:
  -
-    fullname: Jian Sheng Wang
     organization: ACE Labs
-    email: jason@acechain.io
+    email: contact@acechain.io
 
 normative:
   RFC3629:
@@ -89,7 +88,14 @@ normative:
 informative:
   RFC8126:
   RFC8726:
-  I-D.wang-acegf-trust-chain:
+  I-D.acelabs-acegf-trust-chain:
+    title: "ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE"
+    author:
+      - org: ACE Labs
+    date: 2026-12
+    seriesinfo:
+      Internet-Draft: draft-acelabs-acegf-trust-chain-00
+    target: https://datatracker.ietf.org/doc/draft-acelabs-acegf-trust-chain/
   BIP32:
     title: "Hierarchical Deterministic Wallets"
     author:
@@ -731,7 +737,7 @@ written as text, for example in configuration or key URIs:
 * **0x07 (Key Anchor Statements, "key-anchor")**: Keys that sign
   statements about other keys of the same identity, such as the
   revocations and hand-overs of a key commitment anchor
-  {{I-D.wang-acegf-trust-chain}}. The Index distinguishes anchors; an
+  {{I-D.acelabs-acegf-trust-chain}}. The Index distinguishes anchors; an
   anchor for the keys of Domain D uses Index D.
 
 Separate application Domains keep a key that one protocol uses from
@@ -834,6 +840,29 @@ rekeying ({{rotation}}): it is unsealed under the current format and
 re-sealed under the new one. The REV, and therefore every derived key,
 stays the same.
 
+## Stability of Derived Keys {#derive-stability}
+
+Derived public keys are published and relied upon: they appear in
+certificates, DNS records, and commitments made to keys that will be
+used later. Changing them would break every such reference. Derive
+under the label "ACE-GF v1 derive" is therefore fixed:
+
+* The label, the context string encoding ({{ctx}}), the use of
+HKDF-SHA256 with the all-zero salt ({{kdf2}}), and, for every
+registered AlgID, its output length and mapping rule MUST NOT change.
+Implementations MUST reproduce the derivation outputs of
+{{test-vectors}}.
+* A registered AlgID or Usage Domain MUST NOT be modified in a way that
+changes any derived key. A corrected or different mapping requires a
+new AlgID; registering new AlgIDs and Usage Domains adds keys and does
+not change existing ones.
+* A change to Derive itself MUST use a new label, such as "ACE-GF v2
+derive", and is specified alongside v1. Implementations that support it
+MUST continue to support v1 for existing identities. Moving an
+application's keys to the new derivation is a key rotation that the
+application decides on; it MUST NOT happen as a side effect of
+upgrading an implementation.
+
 ## Limits
 
 * **Security ceiling.** Every derived key is at most as strong as the
@@ -843,7 +872,8 @@ An algorithm with a higher security target gains nothing beyond that
 ceiling when its keys are derived through ACE-GF.
 * **Derivation function.** All AlgIDs share HKDF-SHA256. A weakness in
 HKDF or SHA-256 would affect every derived key and would require a new
-derivation label and protocol version, not a new AlgID.
+derivation label and protocol version, not a new AlgID
+({{derive-stability}}).
 * **Root compromise.** Agility does not help if the REV itself is
 exposed; all keys for all AlgIDs, present and future, are then exposed.
 Recovery requires a new REV and therefore a new identity.
@@ -1125,7 +1155,8 @@ context. Each entry contains the AlgID, the algorithm and parameter set,
 the HKDF output length, the mapping of the output to a private key, the
 Usage Domains permitted with it, and a reference. An entry MUST name
 exactly one algorithm and parameter set and MUST meet the requirements
-of {{agility}}.
+of {{agility}}. An entry MUST NOT be changed in a way that changes any
+derived key ({{derive-stability}}).
 
 The initial contents are the entries of {{algids}} with reference RFC
 XXXX; 0x0000 is Reserved, and 0x000F-0xFFFF are Unassigned.
