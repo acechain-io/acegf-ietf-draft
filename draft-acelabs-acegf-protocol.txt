@@ -2,14 +2,14 @@
 
 
 
-Network Working Group                                         J. S. Wang
-Internet-Draft                                                  ACE Labs
-Intended status: Informational                           4 December 2026
+Network Working Group                                           ACE Labs
+Internet-Draft                                           4 December 2026
+Intended status: Informational                                          
 Expires: 7 June 2027
 
 
     ACE-GF: A Generative Framework for Atomic Cryptographic Entities
-                    draft-wang-acegf-protocol-latest
+                  draft-acelabs-acegf-protocol-latest
 
 Abstract
 
@@ -130,7 +130,8 @@ Table of Contents
      8.2.  Adding an Algorithm
      8.3.  Retiring an Algorithm
      8.4.  Agility of the Sealing Layer
-     8.5.  Limits
+     8.5.  Stability of Derived Keys
+     8.6.  Limits
    9.  Operational Considerations and Identity Lifecycle
      9.1.  Sealed Artifact Persistence and Mobility
      9.2.  Stateless Credential Rotation
@@ -876,8 +877,8 @@ Table of Contents
    *  *0x07 (Key Anchor Statements, "key-anchor")*: Keys that sign
       statements about other keys of the same identity, such as the
       revocations and hand-overs of a key commitment anchor
-      [I-D.wang-acegf-trust-chain].  The Index distinguishes anchors; an
-      anchor for the keys of Domain D uses Index D.
+      [I-D.acelabs-acegf-trust-chain].  The Index distinguishes anchors;
+      an anchor for the keys of Domain D uses Index D.
 
    Separate application Domains keep a key that one protocol uses from
    ever being a key of another protocol, even when both use the same
@@ -993,7 +994,32 @@ Table of Contents
    current format and re-sealed under the new one.  The REV, and
    therefore every derived key, stays the same.
 
-8.5.  Limits
+8.5.  Stability of Derived Keys
+
+   Derived public keys are published and relied upon: they appear in
+   certificates, DNS records, and commitments made to keys that will be
+   used later.  Changing them would break every such reference.  Derive
+   under the label "ACE-GF v1 derive" is therefore fixed:
+
+   *  The label, the context string encoding (Section 7.4), the use of
+      HKDF-SHA256 with the all-zero salt (Section 5.3), and, for every
+      registered AlgID, its output length and mapping rule MUST NOT
+      change.  Implementations MUST reproduce the derivation outputs of
+      Section 12.
+
+   *  A registered AlgID or Usage Domain MUST NOT be modified in a way
+      that changes any derived key.  A corrected or different mapping
+      requires a new AlgID; registering new AlgIDs and Usage Domains
+      adds keys and does not change existing ones.
+
+   *  A change to Derive itself MUST use a new label, such as "ACE-GF v2
+      derive", and is specified alongside v1.  Implementations that
+      support it MUST continue to support v1 for existing identities.
+      Moving an application's keys to the new derivation is a key
+      rotation that the application decides on; it MUST NOT happen as a
+      side effect of upgrading an implementation.
+
+8.6.  Limits
 
    *  *Security ceiling.* Every derived key is at most as strong as the
       REV, about 256 bits against classical attacks and about 128 bits
@@ -1004,7 +1030,7 @@ Table of Contents
    *  *Derivation function.* All AlgIDs share HKDF-SHA256.  A weakness
       in HKDF or SHA-256 would affect every derived key and would
       require a new derivation label and protocol version, not a new
-      AlgID.
+      AlgID (Section 8.5).
 
    *  *Root compromise.* Agility does not help if the REV itself is
       exposed; all keys for all AlgIDs, present and future, are then
@@ -1332,7 +1358,8 @@ Table of Contents
    set, the HKDF output length, the mapping of the output to a private
    key, the Usage Domains permitted with it, and a reference.  An entry
    MUST name exactly one algorithm and parameter set and MUST meet the
-   requirements of Section 8.
+   requirements of Section 8.  An entry MUST NOT be changed in a way
+   that changes any derived key (Section 8.5).
 
    The initial contents are the entries of Section 7.3.1 with reference
    RFC XXXX; 0x0000 is Reserved, and 0x000F-0xFFFF are Unassigned.
@@ -1609,12 +1636,12 @@ Table of Contents
               DOI 10.17487/RFC8726, November 2020,
               <https://www.rfc-editor.org/info/rfc8726>.
 
-   [I-D.wang-acegf-trust-chain]
-              Wang, J. S., "ACE-GF Trust Chain: Hash-Based Key
-              Commitment Anchors for DANE", Work in Progress, Internet-
-              Draft, draft-wang-acegf-trust-chain-00, 4 December 2026,
-              <https://datatracker.ietf.org/doc/html/draft-wang-acegf-
-              trust-chain-00>.
+   [I-D.acelabs-acegf-trust-chain]
+              ACE Labs, "ACE-GF Trust Chain: Hash-Based Key Commitment
+              Anchors for DANE", Work in Progress, Internet-Draft,
+              draft-acelabs-acegf-trust-chain-00, December 2026,
+              <https://datatracker.ietf.org/doc/draft-acelabs-acegf-
+              trust-chain/>.
 
    [BIP32]    Wuille, P., "Hierarchical Deterministic Wallets", February
               2012, <https://github.com/bitcoin/bips/blob/master/bip-
@@ -1835,6 +1862,5 @@ D.4.  Non-Goals
 
 Author's Address
 
-   Jian Sheng Wang
    ACE Labs
-   Email: jason@acechain.io
+   Email: contact@acechain.io

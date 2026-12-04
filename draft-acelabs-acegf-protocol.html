@@ -5,7 +5,7 @@
 <meta content="Common,Han,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
 <title>ACE-GF: A Generative Framework for Atomic Cryptographic Entities</title>
-<meta content="Jian Sheng Wang" name="author">
+<meta content="ACE Labs" name="author">
 <meta content="
        This document specifies the Atomic Cryptographic Entity Generative
 Framework (ACE-GF), a cryptographic construction for deriving and
@@ -30,7 +30,7 @@ application-specific profiles are defined separately.
 <meta content="key derivation" name="keyword">
 <meta content="post-quantum cryptography" name="keyword">
 <meta content="autonomous digital entities" name="keyword">
-<meta content="draft-wang-acegf-protocol-latest" name="ietf.draft">
+<meta content="draft-acelabs-acegf-protocol-latest" name="ietf.draft">
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
@@ -46,7 +46,7 @@ application-specific profiles are defined separately.
     requests 2.34.2
     wcwidth 0.9.6
 -->
-<link href="draft-wang-acegf-protocol.xml" rel="alternate" type="application/rfc+xml">
+<link href="draft-acelabs-acegf-protocol.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
 <style type="text/css">@font-face {
   font-family: 'Lora';
@@ -1063,7 +1063,7 @@ svg {
 <td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
-<td class="left">Wang</td>
+<td class="left"></td>
 <td class="center">Expires 7 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
@@ -1074,7 +1074,7 @@ svg {
 <dt class="label-workgroup">Workgroup:</dt>
 <dd class="workgroup">Network Working Group</dd>
 <dt class="label-internet-draft">Internet-Draft:</dt>
-<dd class="internet-draft">draft-wang-acegf-protocol-latest</dd>
+<dd class="internet-draft">draft-acelabs-acegf-protocol-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
 <time datetime="2026-12-04" class="published">4 December 2026</time>
@@ -1086,8 +1086,7 @@ svg {
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
-      <div class="author-name">J. S. Wang</div>
-<div class="org">ACE Labs</div>
+      <div class="org">ACE Labs</div>
 </div>
 </dd>
 </dl>
@@ -1374,7 +1373,10 @@ application-specific profiles are defined separately.<a href="#section-abstract-
                 <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-agility-of-the-sealing-laye" class="internal xref">Agility of the Sealing Layer</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.5">
-                <p id="section-toc.1-1.8.2.5.1"><a href="#section-8.5" class="auto internal xref">8.5</a>.  <a href="#name-limits" class="internal xref">Limits</a></p>
+                <p id="section-toc.1-1.8.2.5.1"><a href="#section-8.5" class="auto internal xref">8.5</a>.  <a href="#name-stability-of-derived-keys" class="internal xref">Stability of Derived Keys</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.6">
+                <p id="section-toc.1-1.8.2.6.1"><a href="#section-8.6" class="auto internal xref">8.6</a>.  <a href="#name-limits" class="internal xref">Limits</a></p>
 </li>
             </ul>
 </li>
@@ -2748,7 +2750,7 @@ and DTLS, such as those of autonomous agents that call services.<a href="#sectio
               <p id="section-7.3.2-2.7.1"><strong>0x07 (Key Anchor Statements, "key-anchor")</strong>: Keys that sign
 statements about other keys of the same identity, such as the
 revocations and hand-overs of a key commitment anchor
-<span>[<a href="#I-D.wang-acegf-trust-chain" class="cite xref">I-D.wang-acegf-trust-chain</a>]</span>. The Index distinguishes anchors; an
+<span>[<a href="#I-D.acelabs-acegf-trust-chain" class="cite xref">I-D.acelabs-acegf-trust-chain</a>]</span>. The Index distinguishes anchors; an
 anchor for the keys of Domain D uses Index D.<a href="#section-7.3.2-2.7.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
@@ -2912,28 +2914,63 @@ re-sealed under the new one. The REV, and therefore every derived key,
 stays the same.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="limits">
+<div id="derive-stability">
 <section id="section-8.5">
+        <h3 id="name-stability-of-derived-keys">
+<a href="#section-8.5" class="section-number selfRef">8.5. </a><a href="#name-stability-of-derived-keys" class="section-name selfRef">Stability of Derived Keys</a>
+        </h3>
+<p id="section-8.5-1">Derived public keys are published and relied upon: they appear in
+certificates, DNS records, and commitments made to keys that will be
+used later. Changing them would break every such reference. Derive
+under the label "ACE-GF v1 derive" is therefore fixed:<a href="#section-8.5-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.5-2.1">
+            <p id="section-8.5-2.1.1">The label, the context string encoding (<a href="#ctx" class="auto internal xref">Section 7.4</a>), the use of
+HKDF-SHA256 with the all-zero salt (<a href="#kdf2" class="auto internal xref">Section 5.3</a>), and, for every
+registered AlgID, its output length and mapping rule <span class="bcp14">MUST NOT</span> change.
+Implementations <span class="bcp14">MUST</span> reproduce the derivation outputs of
+<a href="#test-vectors" class="auto internal xref">Section 12</a>.<a href="#section-8.5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.5-2.2">
+            <p id="section-8.5-2.2.1">A registered AlgID or Usage Domain <span class="bcp14">MUST NOT</span> be modified in a way that
+changes any derived key. A corrected or different mapping requires a
+new AlgID; registering new AlgIDs and Usage Domains adds keys and does
+not change existing ones.<a href="#section-8.5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.5-2.3">
+            <p id="section-8.5-2.3.1">A change to Derive itself <span class="bcp14">MUST</span> use a new label, such as "ACE-GF v2
+derive", and is specified alongside v1. Implementations that support it
+<span class="bcp14">MUST</span> continue to support v1 for existing identities. Moving an
+application's keys to the new derivation is a key rotation that the
+application decides on; it <span class="bcp14">MUST NOT</span> happen as a side effect of
+upgrading an implementation.<a href="#section-8.5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="limits">
+<section id="section-8.6">
         <h3 id="name-limits">
-<a href="#section-8.5" class="section-number selfRef">8.5. </a><a href="#name-limits" class="section-name selfRef">Limits</a>
+<a href="#section-8.6" class="section-number selfRef">8.6. </a><a href="#name-limits" class="section-name selfRef">Limits</a>
         </h3>
 <ul class="normal">
-<li class="normal" id="section-8.5-1.1">
-            <p id="section-8.5-1.1.1"><strong>Security ceiling.</strong> Every derived key is at most as strong as the
+<li class="normal" id="section-8.6-1.1">
+            <p id="section-8.6-1.1.1"><strong>Security ceiling.</strong> Every derived key is at most as strong as the
 REV, about 256 bits against classical attacks and about 128 bits
 against generic quantum search (<a href="#post-quantum-transition-and-hybrid-security" class="auto internal xref">Section 10.4</a>).
 An algorithm with a higher security target gains nothing beyond that
-ceiling when its keys are derived through ACE-GF.<a href="#section-8.5-1.1.1" class="pilcrow">¶</a></p>
+ceiling when its keys are derived through ACE-GF.<a href="#section-8.6-1.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-8.5-1.2">
-            <p id="section-8.5-1.2.1"><strong>Derivation function.</strong> All AlgIDs share HKDF-SHA256. A weakness in
+          <li class="normal" id="section-8.6-1.2">
+            <p id="section-8.6-1.2.1"><strong>Derivation function.</strong> All AlgIDs share HKDF-SHA256. A weakness in
 HKDF or SHA-256 would affect every derived key and would require a new
-derivation label and protocol version, not a new AlgID.<a href="#section-8.5-1.2.1" class="pilcrow">¶</a></p>
+derivation label and protocol version, not a new AlgID
+(<a href="#derive-stability" class="auto internal xref">Section 8.5</a>).<a href="#section-8.6-1.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-8.5-1.3">
-            <p id="section-8.5-1.3.1"><strong>Root compromise.</strong> Agility does not help if the REV itself is
+          <li class="normal" id="section-8.6-1.3">
+            <p id="section-8.6-1.3.1"><strong>Root compromise.</strong> Agility does not help if the REV itself is
 exposed; all keys for all AlgIDs, present and future, are then exposed.
-Recovery requires a new REV and therefore a new identity.<a href="#section-8.5-1.3.1" class="pilcrow">¶</a></p>
+Recovery requires a new REV and therefore a new identity.<a href="#section-8.6-1.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -3401,7 +3438,8 @@ context. Each entry contains the AlgID, the algorithm and parameter set,
 the HKDF output length, the mapping of the output to a private key, the
 Usage Domains permitted with it, and a reference. An entry <span class="bcp14">MUST</span> name
 exactly one algorithm and parameter set and <span class="bcp14">MUST</span> meet the requirements
-of <a href="#agility" class="auto internal xref">Section 8</a>.<a href="#section-11.2-1" class="pilcrow">¶</a></p>
+of <a href="#agility" class="auto internal xref">Section 8</a>. An entry <span class="bcp14">MUST NOT</span> be changed in a way that changes any
+derived key (<a href="#derive-stability" class="auto internal xref">Section 8.5</a>).<a href="#section-11.2-1" class="pilcrow">¶</a></p>
 <p id="section-11.2-2">The initial contents are the entries of <a href="#algids" class="auto internal xref">Section 7.3.1</a> with reference RFC
 XXXX; 0x0000 is Reserved, and 0x000F-0xFFFF are Unassigned.<a href="#section-11.2-2" class="pilcrow">¶</a></p>
 </section>
@@ -3776,9 +3814,9 @@ the vectors of the profile's own specification.<a href="#section-12.5-3" class="
         <dd>
 <span class="refAuthor">Farrel, A.</span>, <span class="refTitle">"How Requests for IANA Action Will Be Handled on the Independent Stream"</span>, <span class="seriesInfo">RFC 8726</span>, <span class="seriesInfo">DOI 10.17487/RFC8726</span>, <time datetime="2020-11" class="refDate">November 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8726">https://www.rfc-editor.org/info/rfc8726</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="I-D.wang-acegf-trust-chain">[I-D.wang-acegf-trust-chain]</dt>
+<dt id="I-D.acelabs-acegf-trust-chain">[I-D.acelabs-acegf-trust-chain]</dt>
         <dd>
-<span class="refAuthor">Wang, J. S.</span>, <span class="refTitle">"ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-wang-acegf-trust-chain-00</span>, <time datetime="2026-12-04" class="refDate">4 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-wang-acegf-trust-chain-00">https://datatracker.ietf.org/doc/html/draft-wang-acegf-trust-chain-00</a>&gt;</span>. </dd>
+<span class="refAuthor">ACE Labs</span>, <span class="refTitle">"ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-acelabs-acegf-trust-chain-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-acelabs-acegf-trust-chain/">https://datatracker.ietf.org/doc/draft-acelabs-acegf-trust-chain/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="BIP32">[BIP32]</dt>
         <dd>
@@ -4066,11 +4104,10 @@ without changing the REV.<a href="#appendix-D.4-2.2.1" class="pilcrow">¶</a></p
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>
 <address class="vcard">
-        <div dir="auto" class="left"><span class="fn nameRole">Jian Sheng Wang</span></div>
-<div dir="auto" class="left"><span class="org">ACE Labs</span></div>
+        <div dir="auto" class="left"><span class="org">ACE Labs</span></div>
 <div class="email">
 <span>Email:</span>
-<a href="mailto:jason@acechain.io" class="email">jason@acechain.io</a>
+<a href="mailto:contact@acechain.io" class="email">contact@acechain.io</a>
 </div>
 </address>
 </section>
