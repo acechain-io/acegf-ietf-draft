@@ -90,12 +90,6 @@ informative:
   RFC8126:
   RFC8726:
   I-D.wang-acegf-trust-chain:
-    title: "ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE"
-    author:
-      - name: Jian Sheng Wang
-    date: 2026
-    seriesinfo:
-      Internet-Draft: draft-wang-acegf-trust-chain-latest
   BIP32:
     title: "Hierarchical Deterministic Wallets"
     author:
